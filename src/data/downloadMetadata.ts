@@ -2595,16 +2595,6 @@ export const dataPages: DownloadMetadata = {
     openSgid: 'political.district_combination_areas_2026',
     layerId: 0,
   },
-  'Utah Land Ownership': {
-    externalHubOrganization: 'SITLA',
-    oddHubName: 'land-ownership',
-    itemId: 'd55f91fda02141e4ab0e033ebf283d4e',
-    name: 'Utah Land Ownership',
-    featureServiceHost: 'https://gis.trustlands.utah.gov/mapping/rest/services/',
-    featureServiceId: 'Land_Ownership',
-    openSgid: 'cadastre.land_ownership',
-    layerId: 0,
-  },
   'Utah Land Ownership Agency': {
     externalHubOrganization: 'SITLA',
     oddHubName: 'land-ownership-agency',
