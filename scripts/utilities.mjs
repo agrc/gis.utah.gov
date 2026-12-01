@@ -23,9 +23,14 @@ export async function validateUrl(url) {
 
   let response;
   try {
-    response = await impit.fetch(url, {
+    const options = {
       signal: AbortSignal.timeout(15000),
-    });
+    };
+    response = await impit.fetch(url, options);
+    if (response.status === 403) {
+      // Some sites reject the impersonated browser but allow a standard HTTP client.
+      response = await fetch(url, options);
+    }
   } catch (error) {
     return {
       valid: false,
