@@ -5671,8 +5671,8 @@
   },
   {
     "id": "e9eba9ba-3950-4b99-89d2-b1d9282133b6",
-    "displayName": "Land Ownership",
-    "tableName": "LandOwnership",
+    "displayName": "Land Ownership Agency",
+    "tableName": "LandOwnershipAgency",
     "category": "cadastre",
     "indexStatus": "live",
     "refreshCycle": "Weekly",
@@ -5680,13 +5680,13 @@
     "dataType": 3,
     "description": "Land ownership boundaries, designation status, and areas of responsibility for the State of Utah surface lands. Maintenance of this data layer is performed by a cooperative federal and state effort between the Bureau of Land Management (BLM) and the State of Utah School and Institutional Trust Lands Administration (SITLA).",
     "inActionUrl": "",
-    "productPage": "/products/sgid/cadastre/land-ownership/",
+    "productPage": "/products/sgid/cadastre/land-ownership-agency/",
     "mapServer": "",
     "hub": {
-      "title": "Land Ownership",
-      "itemId": "",
-      "organization": "",
-      "hubName": "",
+      "title": "Land Ownership Agency",
+      "itemId": "d55f91fda02141e4ab0e033ebf283d4e",
+      "organization": "SITLA",
+      "hubName": "Utah Land Ownership Agency",
       "correctedSlug": ""
     },
     "server": {

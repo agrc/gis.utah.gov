@@ -45,12 +45,12 @@ const page: IPageMetadata = {
 
   <Fragment slot="summary">
     <p>
-      This data depicts the official State of Utah School and Institutional Trust Lands Administration surface land 
-      ownership data. This dataset depicts the 1:24,000 scale land ownership status and areas of responsibility for 
-      the state of Utah. Revisions are posted weekly. Maintenance of this data layer is performed by a cooperative 
-      federal and state effort. The Trust Lands Administration revises this data regularly to reflect changes in 
-      State Trust Lands as needed. The BLM revises this data regularly to reflect changes in Federal Lands. 
-      Other information is edited and updated as needed but not on a regular basis.
+      This data depicts the official State of Utah School and Institutional Trust Lands Administration surface land
+      ownership data. This dataset depicts the 1:24,000 scale land ownership status and areas of responsibility for the
+      State of Utah. Revisions are posted weekly. Maintenance of this data layer is performed by a cooperative federal
+      and state effort. The Trust Lands Administration revises this data regularly to reflect changes in State Trust
+      Lands as needed. The BLM revises this data regularly to reflect changes in Federal Lands. Other information is
+      edited and updated as needed but not on a regular basis.
     </p>
     <p><b>Land ownership can be different from land management or jurisdictional authority.</b></p>
   </Fragment>
@@ -68,9 +68,10 @@ const page: IPageMetadata = {
 
   <Fragment slot="description">
     <p>
-      The Bureau of Land Management (BLM) has implementing National Data Standards for Surface Management Areas (SMAS) 
-      starting November 20, 2026. The SMA is also known as Utah Land Ownership Agency by the Utah School and 
-      Institutional Trust Lands Administration. "The purpose of this is to fulfill the public and Government's need to know which agency is managing federal land in a given area."
+      The Bureau of Land Management (BLM) is implementing National Data Standards for Surface Management Areas (SMAS)
+      starting November 20, 2026. The SMA is also known as Utah Land Ownership Agency by the Utah School and
+      Institutional Trust Lands Administration. "The purpose of this is to fulfill the public and Government's need to
+      know which agency is managing federal land in a given area."
     </p>
     <p>
       Maintenance of this data layer is performed by a cooperative federal and state effort between the Bureau of Land
@@ -88,8 +89,9 @@ const page: IPageMetadata = {
     </p>
     <h3>Field definitions</h3>
     <p>
-      The <ExternalLink href="https://storymaps.arcgis.com/stories/0b8efe1e5e464e578c8a1087822447c4">Land Ownership Agency Schema Storymap
-      </ExternalLink> has more information about the fields and attributes available. 
+      The <ExternalLink href="https://storymaps.arcgis.com/stories/0b8efe1e5e464e578c8a1087822447c4"
+        >Land Ownership Agency Schema Storymap
+      </ExternalLink> has more information about the fields and attributes available.
     </p>
     <dl>
       <DefinitionListItem term="Land Manager Type">
@@ -101,56 +103,68 @@ const page: IPageMetadata = {
       </DefinitionListItem>
 
       <DefinitionListItem term="Land Manager">
-        <p>The federal agency that administors or manages the land, could be different than owner.</p>
+        <p>The federal agency that administers or manages the land, could be different than owner.</p>
         <p class="font-bold">Code Description</p>
         <BulletedList>
-          <li>BIA	(Bureau of Indian Affairs)</li>
-          <li>BLM	(Bureau of Land Management)</li>
-          <li>BOP	(Federal Bureau of Prisons)</li>
-          <li>BOR	(US Bureau of Reclamation)</li>
-          <li>BPA	(Bonneville Power Administration)</li>
-          <li>DHS	(Department of Homeland Security)</li>
-          <li>DOD	(Department of Defense)</li>
-          <li>DOE	(Department of Energy)</li>
-          <li>DOI	(Department of the Interior)</li>
-          <li>DOT	(Department of Transportation)</li>
-          <li>FAA	(Federal Aviation Administration)</li>
-          <li>FHA	(Federal Housing Administration)</li>
-          <li>GSA	(General Services Administration)</li>
-          <li>HHS	(Department of Health and Human Services)</li>
-          <li>IBC	(International Boundary Commission)</li>
+          <li>BIA (Bureau of Indian Affairs)</li>
+          <li>BLM (Bureau of Land Management)</li>
+          <li>BOP (Federal Bureau of Prisons)</li>
+          <li>BOR (US Bureau of Reclamation)</li>
+          <li>BPA (Bonneville Power Administration)</li>
+          <li>DHS (Department of Homeland Security)</li>
+          <li>DOD (Department of Defense)</li>
+          <li>DOE (Department of Energy)</li>
+          <li>DOI (Department of the Interior)</li>
+          <li>DOT (Department of Transportation)</li>
+          <li>FAA (Federal Aviation Administration)</li>
+          <li>FHA (Federal Housing Administration)</li>
+          <li>GSA (General Services Administration)</li>
+          <li>HHS (Department of Health and Human Services)</li>
+          <li>IBC (International Boundary Commission)</li>
           <li>IBWC (International Boundary and Water Commission)</li>
           <li>NOAA (National Oceanic Atmospheric Administration)</li>
-          <li>NPS	(National Park Service)</li>
-          <li>OTHFE	(Other Federal)</li>
-          <li>PVT	(Private)</li>
-          <li>UND	(Undetermined)</li>
-          <li>USA	(US Army)</li>
-          <li>USACE	(US Army Corps of Engineers)</li>
-          <li>WTR	(Water)</li>
+          <li>NPS (National Park Service)</li>
+          <li>OTHFE (Other Federal)</li>
+          <li>PVT (Private)</li>
+          <li>UND (Undetermined)</li>
+          <li>USA (US Army)</li>
+          <li>USACE (US Army Corps of Engineers)</li>
+          <li>USAF (US Air Force)</li>
+          <li>USCG (US Coast Guard)</li>
+          <li>USDA (US Department of Agriculture)</li>
+          <li>USFS (US Forest Service)</li>
+          <li>USFWS (US Fish and Wildlife Service)</li>
+          <li>USMC (US Marine Corps)</li>
+          <li>USN (US Navy)</li>
+          <li>USPS (Postal Service)</li>
+          <li>USSF (US Space Force)</li>
+          <li>VA (Department of Veterans Affairs)</li>
+          <li>WTR (Water)</li>
         </BulletedList>
 
         <p>The non-federal entity that manages the land, could be different than owner.</p>
         <p class="font-bold">Code Description</p>
         <BulletedList>
-          <li>LGLocal (Government)</li>
-          <li>PVT	(Private)</li>
+          <li>LG (Local Government)</li>
+          <li>NTVALL (Alaska Native Allotment)</li>
+          <li>NTVPIC (Alaska Native Lands (Patented or Interim Conveyed))</li>
+          <li>PVT (Private)</li>
           <li>ST (State)</li>
-          <li>STE	(State Educational/Research Institutions)</li>
-          <li>STF	(State Forestry)</li>
-          <li>STL	(State Lands)</li>
-          <li>STOTH	(State Other)</li>
-          <li>STP	(State Park)</li>
-          <li>STW	(State Wildlife)</li>
-          <li>UND	(Undetermined)</li>
-          <li>WTR	(Water)</li>
+          <li>STE (State Educational/Research Institutions)</li>
+          <li>STF (State Forestry)</li>
+          <li>STL (State Lands)</li>
+          <li>STOTH (State Other)</li>
+          <li>STP (State Park)</li>
+          <li>STW (State Wildlife)</li>
+          <li>UND (Undetermined)</li>
+          <li>WTR (Water)</li>
         </BulletedList>
       </DefinitionListItem>
 
       <DefinitionListItem term="Land Owner">
         <p>The name of the entity that holds the deed to the land.</p>
         <p class="font-bold">Code Description</p>
-        <BulletedList>     
+        <BulletedList>
           <li>BIA (Bureau of Indian Affairs)</li>
           <li>BLM (Bureau of Land Management)</li>
           <li>BOP (Federal Bureau of Prisons)</li>
@@ -170,15 +184,40 @@ const page: IPageMetadata = {
           <li>LG (Local Government)</li>
           <li>NOAA (National Oceanic Atmospheric Administration)</li>
           <li>NPS (National Park Service)</li>
+          <li>NTVALL (Alaska Native Allotment)</li>
+          <li>NTVPIC (Alaska Native Lands (Patented or Interim Conveyed))</li>
+          <li>OTHFE (Other Federal)</li>
+          <li>PVT (Private)</li>
           <li>WTR (Water)</li>
+          <li>ST (State)</li>
+          <li>STE (State Educational/Research Institutions)</li>
+          <li>STF (State Forestry)</li>
+          <li>STL (State Lands)</li>
+          <li>STOTH (State Other)</li>
+          <li>STP (State Park)</li>
+          <li>STW (State Wildlife)</li>
+          <li>UND (Undetermined)</li>
+          <li>USA (US Army)</li>
+          <li>USACE (US Army Corps of Engineers)</li>
+          <li>USAF (US Air Force)</li>
+          <li>USCG (US Coast Guard)</li>
+          <li>USDA (US Department of Agriculture)</li>
+          <li>USFS (US Forest Service)</li>
+          <li>USFWS (US Fish and Wildlife Service)</li>
+          <li>USMC (US Marine Corps)</li>
+          <li>USN (US Navy)</li>
+          <li>USPS (Postal Service)</li>
+          <li>USSF (US Space Force)</li>
+          <li>VA (Department of Veterans Affairs)</li>
         </BulletedList>
       </DefinitionListItem>
 
       <DefinitionListItem term="Federal Status">
         <p>Shows federal status categories at a more granular level.</p>
-        <p class="font-bold">Code	Description</p>
+        <p class="font-bold">Code Description</p>
         <BulletedList>
           <li>AQ (Other Land Acquisitions)</li>
+          <li>CB (Revested Coos Bay Wagon Road Lands)</li>
           <li>HST (Historic State Lands)</li>
           <li>IAF (Indian Fee Lands)</li>
           <li>IAT (Indian Trust Lands)</li>
@@ -194,7 +233,7 @@ const page: IPageMetadata = {
 
       <DefinitionListItem term="Public Access">
         <p>Known restrictions governing access to and use of the land.</p>
-        <p class="font-bold">Code	Description</p>
+        <p class="font-bold">Code Description</p>
         <BulletedList>
           <li>OPN (Open)</li>
           <li>PA (Permit Only)</li>
@@ -203,13 +242,14 @@ const page: IPageMetadata = {
       </DefinitionListItem>
 
       <DefinitionListItem term="State Symbology">
-        <p>State of utah state agency symbology category to be used for display on state of utah agency maps.</p>
-        <p class="font-bold">Code	Description</p>
+        <p>State of Utah state agency symbology category to be used for display on State of Utah agency maps.</p>
+        <p class="font-bold">Code Description</p>
         <BulletedList>
           <li>LU (Bankhead Jones Land Utilization Project)</li>
           <li>BLM (Bureau of Land Management)</li>
           <li>BOR (Bureau of Reclamation)</li>
           <li>DOD (Department of Defense)</li>
+          <li>USFS (National Forest)</li>
           <li>NM (National Monument)</li>
           <li>NPS (National Park and Historic Site)</li>
           <li>NRA (National Recreation Area)</li>
@@ -218,10 +258,11 @@ const page: IPageMetadata = {
           <li>NWR (National Wildlife Refuge)</li>
           <li>OF (Other Federal)</li>
           <li>PVT (Private)</li>
-          <li>STOTH	(State Other)</li>
+          <li>STOTH (State Other)</li>
           <li>STP (State Park)</li>
           <li>FFSL (State Sovereign Land)</li>
           <li>TLA (State Trust Land)</li>
+          <li>WMA (State Wildlife Management Area)</li>
           <li>BIA (Tribal Lands)</li>
         </BulletedList>
       </DefinitionListItem>
@@ -275,8 +316,8 @@ const page: IPageMetadata = {
       <h4>National Parks, Monuments, and Recreation Areas</h4>
       <Clipboard
         title=`To work with all National Park Service Parks, Monuments, & Recreation areas specify a where statement of 
-        (land_mngr in ('NPS','BLM','USFS')) and (st_sym in ('NM','NPS','NRA','NRGA')`
-        value=`(land_mngr in ('NPS','BLM','USFS')) and (st_sym in ('NM','NPS','NRA','NRGA')`
+        (land_mngr in ('NPS','BLM','USFS')) and (st_sym in ('NM','NPS','NRA','NRGA'))`
+        value=`(land_mngr in ('NPS','BLM','USFS')) and (st_sym in ('NM','NPS','NRA','NRGA'))`
       />
     </div>
 
