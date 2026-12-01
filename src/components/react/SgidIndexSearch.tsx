@@ -61,7 +61,7 @@ export default function SgidIndexSearch({ records, astroSite }: Props) {
     <div className="py-5">
       <input
         type="search"
-        className="focus:border-primary-500 focus:ring-primary/80 focus:ring-opacity-50 h-10 w-full rounded-md border border-zinc-300 px-2 py-1 text-zinc-700 shadow-sm transition-all duration-200 ease-in-out placeholder:text-zinc-400 focus:ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+        className="focus:border-primary-500 focus:ring-primary/80 focus:ring-opacity-50 h-10 w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-zinc-700 shadow-sm transition-all duration-200 ease-in-out placeholder:text-zinc-400 focus:ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm dark:bg-zinc-800 dark:text-zinc-100"
         aria-label="Search SGID datasets"
         onChange={(e) => setSearchTerms(e.target.value)}
         onFocus={(e) => {
