@@ -85,11 +85,11 @@ legacy land ownership data layer in the opensgid database layer has been named �
   text (such as `state_lgd = 'State Trust Lands'`) must be updated to use domain codes (such as `st_sym = 'TLA'`).
 - Watch out for `label_federal` and `label_state`: Although these two field names did not change, their stored
   values switched from full names to short codes (`ANP`, `AWMA`, etc.). Map labels, pop-ups, and Arcade expressions
-  reading raw values will display abbreviations unless configured to pull the domain description—for example,
+  reading raw values may display the codes/abbreviations unless configured to pull the domain description—for example,
   using `DomainName($feature, 'label_federal')` in Arcade.
 - Updated default symbology and categories: The default service renderer moved from `state_lgd` to `st_sym`,
   and some categories shifted. For example, `NRGA` (National Recreation and Geologic Area) is now broken out
   as its own symbology class, and State Trust Lands is now `TLA` (State Trust Land).
 
 Please plan to migrate away from the legacy data layers by 1/31/2027, as the legacy data will be removed
-in early February. Reach out to UGRC or SITLA is you have additional questions.
+in early February. Reach out to UGRC or SITLA if you have additional questions.
