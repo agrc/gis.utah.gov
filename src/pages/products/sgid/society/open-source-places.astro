@@ -20,8 +20,6 @@ import Section from '@components/page/Section.astro';
 
 import { dataPages } from '@data/downloadMetadata';
 
-import { Code } from 'astro:components';
-
 export const metadata: IMetadata = {
   pageTitle: 'Utah Open Source Places',
   pageDescription: `Point representation of places of interest including businesses, restaurants, places of worship, airports, parks, schools, event centers, apartment complexes, hotels, and car dealerships in Utah that have been derived from OpenStreetMap (OSM).`,
@@ -179,14 +177,6 @@ const page: IPageMetadata = {
         >.
       </li>
     </BulletedList>
-    <Code
-      lang="fsharp"
-      code={`
-          area[name="Utah"]->.utah;
-          nwr[!highway][name](area.utah);
-          out center;
-          `}
-    />
   </Fragment>
 
   <UpdateHistory slot="update-history" updates={page.updateHistory} />
