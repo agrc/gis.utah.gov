@@ -25,7 +25,7 @@ import type { Announcement } from '@utils/announcement';
 // };
 export const announcement: Announcement | undefined = {
   message:
-    'Scheduled maintenance of GPS Network on Wednesday, January 6th, between 6:00 AM and 9:00 AM.',
+    'Scheduled maintenance of GPS Network on Wednesday, January 6th between 6:00 a.m. and 9:00 a.m.',
   scope: 'all-pages',
   startsAt: '2026-12-17T13:00:00-07:00',
   endsAt: '2027-01-06T10:00:00-06:00',
