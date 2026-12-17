@@ -30,7 +30,7 @@ export const announcement: Announcement | undefined = {
   startsAt: '2026-12-17T13:00:00-07:00',
   endsAt: '2027-01-06T10:00:00-06:00',
   action: {
-    href: '/blog/2026-12-17-gps-network-scheduled-maintenance.mdx',
+    href: 'blog/2026-12-17-gps-network-scheduled-maintenance/',
     label: 'View status',
   },
 };
