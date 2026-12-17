@@ -25,12 +25,12 @@ import type { Announcement } from '@utils/announcement';
 // };
 export const announcement: Announcement | undefined = {
   message:
-    'Scheduled maintenance of TURN GPS and NevadaGPS systems on Tuesday, October 20th, between 6:00 a.m. and 10:00 a.m.',
+    'Scheduled maintenance of GPS Network on Wednesday, January 6th, between 6:00 AM and 9:00 AM.',
   scope: 'all-pages',
-  startsAt: '2026-10-06T16:27:05.164Z',
-  endsAt: '2026-10-20T10:00:00-06:00',
+  startsAt: '2026-12-17T13:00:00-07:00',
+  endsAt: '2027-01-06T10:00:00-06:00',
   action: {
-    href: '/blog/2026-10-06-turn-gps-and-nevadagps-scheduled-maintenance/',
+    href: '/blog/2026-12-17-gps-network-scheduled-maintenance.mdx',
     label: 'View status',
   },
 };
