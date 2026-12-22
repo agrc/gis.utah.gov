@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { Impit } from 'impit';
-import { closeDbClient, slugify, validateOpenDataUrl, validateOpenSgidTableName, validateUrl } from './utilities.mjs';
+import {
+  closeDbClient,
+  getCorrectedSlugUpdate,
+  slugify,
+  validateOpenDataUrl,
+  validateOpenSgidTableName,
+  validateUrl,
+} from './utilities.mjs';
 
 describe('validateUrl', () => {
   describe('blocked automated requests', () => {
@@ -129,6 +136,103 @@ describe('validateOpenSgidTableName', () => {
 });
 
 describe('validateOpenDataUrl', () => {
+  it('finds a layer on a later organization search page even when its parent does not match the query', async (t) => {
+    const serviceUrl = 'https://example.com/arcgis/rest/services/water/FeatureServer';
+    const feature = { properties: { title: 'Water Infrastructure', url: serviceUrl } };
+    const requests = [];
+    t.mock.method(globalThis, 'fetch', async (request) => {
+      const url = new URL(request.url);
+      requests.push(url);
+      if (url.hostname === 'layer-test.maps.arcgis.com') {
+        return Response.json({ id: 'layer-test-org' });
+      }
+      if (url.hostname === 'example.com') {
+        return Response.json({ layers: [{ name: 'Dam Inventory' }, { name: 'Other' }] });
+      }
+      if (url.searchParams.has('q')) {
+        return Response.json({ features: [], links: [] });
+      }
+      if (!url.searchParams.has('startindex')) {
+        return Response.json({
+          features: [],
+          links: [
+            {
+              rel: 'next',
+              href: 'https://hub.arcgis.com/api/search/v1/collections/all/items?filter=orgid%3D%27layer-test-org%27&limit=100&startindex=101',
+            },
+          ],
+        });
+      }
+      return Response.json({ features: [feature], links: [] });
+    });
+
+    const result = await validateOpenDataUrl('https://opendata.gis.utah.gov/datasets/layer-test::dam-inventory');
+
+    assert.equal(result.valid, true);
+    assert.equal(result.data.properties.title, 'Water Infrastructure');
+    assert(requests.some((url) => url.searchParams.get('startindex') === '101'));
+  });
+
+  it('uses the custom slug instead of the item title', async (t) => {
+    const feature = {
+      properties: { title: 'Example Dataset', typeKeywords: ['slug|custom-test|renamed-dataset'] },
+    };
+    t.mock.method(globalThis, 'fetch', async (request) => {
+      const url = new URL(request.url);
+      if (url.hostname === 'custom-test.maps.arcgis.com') {
+        return Response.json({ id: 'custom-test-org' });
+      }
+      return Response.json({ features: [feature], links: [] });
+    });
+
+    assert.equal(
+      (await validateOpenDataUrl('https://opendata.gis.utah.gov/datasets/custom-test::renamed-dataset')).valid,
+      true,
+    );
+    assert.equal(
+      (await validateOpenDataUrl('https://opendata.gis.utah.gov/datasets/custom-test::example-dataset')).valid,
+      false,
+    );
+  });
+
+  it('reports an inaccessible service rather than claiming the dataset is missing', async (t) => {
+    t.mock.method(globalThis, 'fetch', async (request) => {
+      const url = new URL(request.url);
+      if (url.hostname === 'error-test.maps.arcgis.com') {
+        return Response.json({ id: 'error-test-org' });
+      }
+      if (url.hostname === 'example.com') {
+        return Response.json({ error: { message: 'service unavailable' } });
+      }
+      return Response.json({
+        features: [
+          { properties: { title: 'Water', url: 'https://example.com/arcgis/rest/services/error/FeatureServer' } },
+        ],
+        links: [],
+      });
+    });
+
+    const result = await validateOpenDataUrl('https://opendata.gis.utah.gov/datasets/error-test::missing-layer');
+
+    assert.equal(result.valid, false);
+    assert.match(result.message, /service unavailable/);
+  });
+
+  it('reports an incomplete organization search rather than claiming the dataset is missing', async (t) => {
+    t.mock.method(globalThis, 'fetch', async (request) => {
+      const url = new URL(request.url);
+      if (url.hostname === 'incomplete-test.maps.arcgis.com') {
+        return Response.json({ id: 'incomplete-test-org' });
+      }
+      return Response.json({ features: [], links: [], numberMatched: url.searchParams.has('q') ? 0 : 101 });
+    });
+
+    const result = await validateOpenDataUrl('https://opendata.gis.utah.gov/datasets/incomplete-test::missing-layer');
+
+    assert.equal(result.valid, false);
+    assert.match(result.message, /only 0 of 101 items/);
+  });
+
   const tests = [
     ['https://opendata.gis.utah.gov/datasets/utah::utah-blm-monuments-and-ncas', true],
     ['https://data.wfrc.org/datasets/access-to-opportunities-work-related-taz-based/about', false],
@@ -144,6 +248,18 @@ describe('validateOpenDataUrl', () => {
       assert.equal(result.valid, test[1]);
     });
   }
+});
+
+describe('getCorrectedSlugUpdate', () => {
+  it('preserves an existing correction when the API does not provide a custom slug', () => {
+    assert.equal(getCorrectedSlugUpdate('Cattle Guards', []), undefined);
+    assert.equal(getCorrectedSlugUpdate(undefined, ['slug|utah|custom']), undefined);
+  });
+
+  it('uses authoritative custom slugs and clears a correction when it matches the name', () => {
+    assert.equal(getCorrectedSlugUpdate('Cattle Guards', ['slug|utah|cattle-guards-1']), 'cattle-guards-1');
+    assert.equal(getCorrectedSlugUpdate('Cattle Guards', ['slug|utah|cattle-guards']), '');
+  });
 });
 
 describe('slugify', () => {

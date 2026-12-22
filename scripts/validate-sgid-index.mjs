@@ -5,7 +5,7 @@ import { v4 as uuid } from 'uuid';
 import {
   buildDuplicateIndex,
   getAgolItem,
-  getCustomSlug,
+  getCorrectedSlugUpdate,
   getFieldName,
   getHubItem,
   getOrgUrlKey,
@@ -223,28 +223,15 @@ async function validateItemIdAndCreateHubMetadata(row) {
     recordError(errors, `No hubOrganization could be found! owner: "${hubItem.owner}"`, row);
   }
 
-  // Hub no longer exposes dataset slugs. They are derived from the name unless a custom slug has been set.
-  let slug;
-  if (name) {
-    const correctSlug = slugify(name);
-    slug = getCustomSlug(hubItem.typeKeywords) ?? correctSlug;
-
-    if (slug !== correctSlug) {
-      if (isOurs(row)) {
-        recordError(
-          errors,
-          `Hub slug "${slug}" does not match "${correctSlug}". ` +
-            `We own this item, update or remove its custom slug in ArcGIS Hub.`,
-          row,
-        );
-
-        // set to empty string so the field is not updated
-        slug = '';
-      }
-    } else {
-      // set to empty string so the field is not updated
-      slug = '';
-    }
+  let slug = getCorrectedSlugUpdate(name, hubItem.typeKeywords);
+  if (slug && isOurs(row)) {
+    recordError(
+      errors,
+      `Hub slug "${slug}" does not match "${slugify(name)}". ` +
+        `We own this item, update or remove its custom slug in ArcGIS Hub.`,
+      row,
+    );
+    slug = '';
   }
 
   const newData = {

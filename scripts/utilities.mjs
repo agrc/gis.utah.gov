@@ -125,7 +125,6 @@ export async function validateOpenDataUrl(url) {
 
   // The Hub API no longer exposes dataset slugs, so search the org's items and
   // compare against the slugs that Hub derives from item titles or layer names.
-  let features;
   try {
     const orgId = await getOrgId(org);
     const response = await ky(hubSearchItemsUrl, {
@@ -136,52 +135,93 @@ export async function validateOpenDataUrl(url) {
         limit: 100,
       },
     }).json();
-    features = response.features;
-  } catch (error) {
-    return {
-      valid: false,
-      message: `request error: ${error.message}`,
-    };
-  }
-
-  const itemMatch = features.find(
-    (feature) => slugify(feature.properties.title) === slug || getCustomSlug(feature.properties.typeKeywords) === slug,
-  );
-  if (itemMatch) {
-    return {
-      valid: true,
-      data: itemMatch,
-      message: 'valid open data url',
-    };
-  }
-
-  // multi-layer services get a Hub dataset page for each layer
-  for (const feature of features) {
-    const serviceUrlParts = getServiceUrlParts(feature.properties.url);
-    if (!serviceUrlParts) {
-      continue;
-    }
-
-    let layers;
-    try {
-      layers = getServiceLayers(await getServiceInfo(serviceUrlParts.serviceUrl));
-    } catch {
-      continue;
-    }
-
-    if (layers.length > 1 && layers.some((layer) => slugify(layer.name) === slug)) {
+    const matchesItem = (feature) =>
+      (getCustomSlug(feature.properties.typeKeywords) ?? slugify(feature.properties.title)) === slug;
+    const itemMatch = response.features.find(matchesItem);
+    if (itemMatch) {
       return {
         valid: true,
-        data: feature,
+        data: itemMatch,
         message: 'valid open data url',
       };
     }
-  }
 
-  return {
-    valid: false,
-    message: 'open data item not found',
-  };
+    const serviceErrors = new Map();
+    const findLayerMatch = async (features) => {
+      const services = features.filter((feature) => getServiceUrlParts(feature.properties.url));
+      for (let i = 0; i < services.length; i += 10) {
+        const results = await Promise.all(
+          services.slice(i, i + 10).map(async (feature) => {
+            const { serviceUrl } = getServiceUrlParts(feature.properties.url);
+            try {
+              const layers = getServiceLayers(await getCachedServiceInfo(serviceUrl));
+              serviceErrors.delete(serviceUrl);
+              return layers.length > 1 && layers.some((layer) => slugify(layer.name) === slug) ? feature : undefined;
+            } catch (error) {
+              serviceErrors.set(serviceUrl, error.message);
+            }
+          }),
+        );
+        const match = results.find(Boolean);
+        if (match) {
+          return match;
+        }
+      }
+    };
+
+    const layerMatch = await findLayerMatch(response.features);
+    if (layerMatch) {
+      return { valid: true, data: layerMatch, message: 'valid open data url' };
+    }
+
+    const searchUrl = new URL(hubSearchItemsUrl);
+    searchUrl.searchParams.set('filter', `orgid='${orgId}'`);
+    searchUrl.searchParams.set('limit', '100');
+    let pageUrl = searchUrl.href;
+    const visitedPages = new Set();
+    let itemsSeen = 0;
+
+    while (pageUrl) {
+      if (visitedPages.has(pageUrl)) {
+        throw new Error(`Repeated Hub search page: ${pageUrl}`);
+      }
+      visitedPages.add(pageUrl);
+      const page = await getHubSearchPage(pageUrl);
+      itemsSeen += page.features.length;
+      const match = page.features.find(matchesItem);
+      if (match) {
+        return { valid: true, data: match, message: 'valid open data url' };
+      }
+
+      const pageLayerMatch = await findLayerMatch(page.features);
+      if (pageLayerMatch) {
+        return { valid: true, data: pageLayerMatch, message: 'valid open data url' };
+      }
+
+      const next = page.links?.find((link) => link.rel === 'next')?.href;
+      if (next) {
+        const nextUrl = new URL(next, hubSearchItemsUrl);
+        const searchEndpoint = new URL(hubSearchItemsUrl);
+        if (nextUrl.origin !== searchEndpoint.origin || nextUrl.pathname !== searchEndpoint.pathname) {
+          throw new Error(`Unexpected Hub search page URL: ${nextUrl.href}`);
+        }
+        pageUrl = nextUrl.href;
+      } else {
+        if (typeof page.numberMatched === 'number' && itemsSeen < page.numberMatched) {
+          throw new Error(`Hub search returned only ${itemsSeen} of ${page.numberMatched} items`);
+        }
+        pageUrl = undefined;
+      }
+    }
+
+    const serviceError = serviceErrors.values().next().value;
+    return {
+      valid: false,
+      message: serviceError ? `service request error: ${serviceError}` : 'open data item not found',
+    };
+  } catch (error) {
+    return { valid: false, message: `request error: ${error.message}` };
+  }
 }
 
 const hubSearchItemsUrl = 'https://hub.arcgis.com/api/search/v1/collections/all/items';
@@ -192,6 +232,28 @@ const hubKyOptions = {
   },
   timeout: 60000,
 };
+
+const hubSearchPageCache = new Map();
+function getHubSearchPage(url) {
+  if (!hubSearchPageCache.has(url)) {
+    const promise = ky(url, hubKyOptions).json();
+    promise.catch(() => hubSearchPageCache.delete(url));
+    hubSearchPageCache.set(url, promise);
+  }
+
+  return hubSearchPageCache.get(url);
+}
+
+const serviceInfoCache = new Map();
+function getCachedServiceInfo(url) {
+  if (!serviceInfoCache.has(url)) {
+    const promise = getServiceInfo(url);
+    promise.catch(() => serviceInfoCache.delete(url));
+    serviceInfoCache.set(url, promise);
+  }
+
+  return serviceInfoCache.get(url);
+}
 
 async function getArcGisJson(url, options = {}) {
   const response = await ky(url, {
@@ -259,6 +321,15 @@ export function getCustomSlug(typeKeywords) {
   const keyword = typeKeywords?.find((typeKeyword) => typeKeyword.startsWith('slug|'));
 
   return keyword?.split('|').at(-1);
+}
+
+export function getCorrectedSlugUpdate(name, typeKeywords) {
+  const customSlug = getCustomSlug(typeKeywords);
+  if (!name || !customSlug) {
+    return;
+  }
+
+  return customSlug === slugify(name) ? '' : customSlug;
 }
 
 /**
