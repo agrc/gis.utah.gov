@@ -1,11 +1,17 @@
 import jsonToMarkdown from 'json-to-markdown-table';
-import ky from 'ky';
 import ProgressBar from 'progress';
 import * as tsImport from 'ts-import';
 import { v4 as uuid } from 'uuid';
 import {
   buildDuplicateIndex,
+  getAgolItem,
+  getCustomSlug,
   getFieldName,
+  getHubItem,
+  getOrgUrlKey,
+  getServiceInfo,
+  getServiceLayers,
+  getServiceUrlParts,
   getSheet,
   isLive,
   isOurs,
@@ -164,80 +170,90 @@ async function validateItemIdAndCreateHubMetadata(row) {
     return;
   }
 
-  let hubData;
-  let serviceParts;
+  let hubItem;
   let changed = false;
 
-  const kyOptions = {
-    retry: {
-      limit: 10,
-      retryOnTimeout: true,
-    },
-    timeout: 60000,
-  };
-
   try {
-    hubData = await ky(`https://opendata.arcgis.com/api/v3/datasets/${cellValue}_${layerId}`, kyOptions).json();
-    serviceParts = hubData.data.attributes.url.split('/rest/services/');
+    hubItem = await getHubItem(cellValue, {
+      retry: {
+        limit: 10,
+        retryOnTimeout: true,
+      },
+    });
   } catch (error) {
-    try {
-      // maybe this is something other than a feature service such as a WMTS base map service
-      hubData = await ky(`https://opendata.arcgis.com/api/v3/datasets/${cellValue}`, kyOptions).json();
-    } catch (error) {
-      recordError(errors, `itemId hub request error: ${error.message}`, row);
+    recordError(errors, `itemId hub request error: ${error.message}`, row);
 
-      return;
+    return;
+  }
+
+  // Hub creates a dataset for each layer in multi-layer services, named after the layer.
+  // Single-layer services and other item types (e.g. WMTS base maps) use the item title.
+  let name = hubItem.title;
+  let serviceUrlParts = getServiceUrlParts(hubItem.url);
+  if (serviceUrlParts) {
+    try {
+      const layers = getServiceLayers(await getServiceInfo(serviceUrlParts.serviceUrl));
+      const layer = layers.find((serviceLayer) => serviceLayer.id === Number(layerId));
+
+      if (!layer) {
+        throw new Error(`serverLayerId ${layerId} not found in ${serviceUrlParts.serviceUrl}`);
+      }
+
+      if (layers.length > 1) {
+        name = layer.name;
+      }
+    } catch (error) {
+      recordError(errors, `service request error: ${error.message}`, row);
+
+      // the name can't be determined, so don't update any of the related fields
+      name = undefined;
+      serviceUrlParts = undefined;
     }
   }
 
-  const orgLookup = {
-    'Utah DNR Online Maps': 'utahDNR',
-    'Utah Automated Geographic Reference Center (AGRC)': 'utah',
-    'Wasatch Front Regional Council': 'wfrc',
-    'UPlan Map Center': 'uplan',
-    'Utah Department of Environmental Quality': 'utahdeq',
-    'Utah SHPO': 'UtahSHPO',
-  };
+  let orgName;
+  try {
+    const orgId = hubItem.orgId ?? (await getAgolItem(cellValue)).orgId;
+    orgName = await getOrgUrlKey(orgId);
+  } catch {
+    // handled below
+  }
 
-  const fullSlug = hubData.data.attributes.slug || '';
-  const slugParts = fullSlug.split('::');
-  const org = slugParts.length > 1 ? slugParts[0] : undefined;
-  let slug = slugParts.length > 1 ? slugParts[1] : slugParts[0] || '';
+  if (!orgName) {
+    recordError(errors, `No hubOrganization could be found! owner: "${hubItem.owner}"`, row);
+  }
 
-  const correctSlug = slugify(hubData.data.attributes.name);
-  if (slug !== correctSlug) {
-    if (isOurs(row)) {
-      recordError(
-        errors,
-        `Hub slug "${slug}" does not match "${correctSlug}". ` +
-          `We own this item, temporarily rename it in ArcGIS Hub. Then change it back to drop the suffix.`,
-        row,
-      );
+  // Hub no longer exposes dataset slugs. They are derived from the name unless a custom slug has been set.
+  let slug;
+  if (name) {
+    const correctSlug = slugify(name);
+    slug = getCustomSlug(hubItem.typeKeywords) ?? correctSlug;
 
+    if (slug !== correctSlug) {
+      if (isOurs(row)) {
+        recordError(
+          errors,
+          `Hub slug "${slug}" does not match "${correctSlug}". ` +
+            `We own this item, update or remove its custom slug in ArcGIS Hub.`,
+          row,
+        );
+
+        // set to empty string so the field is not updated
+        slug = '';
+      }
+    } else {
       // set to empty string so the field is not updated
       slug = '';
     }
-  } else {
-    // set to empty string so the field is not updated
-    slug = '';
-  }
-
-  const orgName = org || orgLookup[hubData.data.attributes.organization];
-
-  if (!orgName) {
-    recordError(
-      errors,
-      `No hubOrganization could be found! slug: "${slug}" organization: "${hubData.data.attributes.organization}"`,
-      row,
-    );
   }
 
   const newData = {
-    hubName: hubData.data.attributes.name.replace(/[()]/g, ''),
+    // the old Hub API humanized names by replacing underscores with spaces
+    hubName: name?.replace(/[()]/g, '').replaceAll('_', ' '),
     hubOrganization: orgName,
-    serverHost: serviceParts && serviceParts[0],
-    serverServiceName: serviceParts && serviceParts[1].split(/\/(FeatureServer|MapServer)\//)[0],
-    serverLayerId: serviceParts && layerId,
+    serverHost: serviceUrlParts?.host,
+    serverServiceName: serviceUrlParts?.serviceName,
+    serverLayerId: serviceUrlParts && layerId,
     correctedSlug: slug,
   };
 
