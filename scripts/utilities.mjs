@@ -122,21 +122,21 @@ export async function validateOpenDataUrl(url) {
   if (!org) {
     org = domainToOrg[domain];
   }
-  const openDataQuery = 'https://opendata.arcgis.com/api/v3/datasets';
 
-  let response;
+  // The Hub API no longer exposes dataset slugs, so search the org's items and
+  // compare against the slugs that Hub derives from item titles or layer names.
+  let features;
   try {
-    response = await ky(openDataQuery, {
-      retry: {
-        limit: 3,
-        retryOnTimeout: true,
-      },
+    const orgId = await getOrgId(org);
+    const response = await ky(hubSearchItemsUrl, {
+      ...hubKyOptions,
       searchParams: {
-        'fields[datasets]': 'slug,boundary,extent,recordCount,searchDescription,statistics',
-        'filter[slug]': `${org}::${slug}`,
+        q: slug.replaceAll('-', ' '),
+        filter: `orgid='${orgId}'`,
+        limit: 100,
       },
-      timeout: 60000,
     }).json();
+    features = response.features;
   } catch (error) {
     return {
       valid: false,
@@ -144,18 +144,151 @@ export async function validateOpenDataUrl(url) {
     };
   }
 
-  if (response.data.length === 0) {
+  const itemMatch = features.find(
+    (feature) => slugify(feature.properties.title) === slug || getCustomSlug(feature.properties.typeKeywords) === slug,
+  );
+  if (itemMatch) {
     return {
-      valid: false,
-      message: 'open data item not found',
+      valid: true,
+      data: itemMatch,
+      message: 'valid open data url',
     };
   }
 
+  // multi-layer services get a Hub dataset page for each layer
+  for (const feature of features) {
+    const serviceUrlParts = getServiceUrlParts(feature.properties.url);
+    if (!serviceUrlParts) {
+      continue;
+    }
+
+    let layers;
+    try {
+      layers = getServiceLayers(await getServiceInfo(serviceUrlParts.serviceUrl));
+    } catch {
+      continue;
+    }
+
+    if (layers.length > 1 && layers.some((layer) => slugify(layer.name) === slug)) {
+      return {
+        valid: true,
+        data: feature,
+        message: 'valid open data url',
+      };
+    }
+  }
+
   return {
-    valid: true,
-    data: response.data[0],
-    message: 'valid open data url',
+    valid: false,
+    message: 'open data item not found',
   };
+}
+
+const hubSearchItemsUrl = 'https://hub.arcgis.com/api/search/v1/collections/all/items';
+const hubKyOptions = {
+  retry: {
+    limit: 3,
+    retryOnTimeout: true,
+  },
+  timeout: 60000,
+};
+
+async function getArcGisJson(url, options = {}) {
+  const response = await ky(url, {
+    ...hubKyOptions,
+    ...options,
+    searchParams: { f: 'json', ...options.searchParams },
+  }).json();
+
+  // ArcGIS REST endpoints return errors with a 200 status code
+  if (response.error) {
+    throw new Error(`${response.error.message} (${url})`);
+  }
+
+  return response;
+}
+
+/**
+ * Fetch an item from the Hub OGC Search API.
+ * Throws if the item is not found (e.g. it is not public).
+ */
+export async function getHubItem(itemId, options = {}) {
+  const response = await ky(`${hubSearchItemsUrl}/${itemId}`, { ...hubKyOptions, ...options }).json();
+
+  return response.properties;
+}
+
+export async function getAgolItem(itemId) {
+  return await getArcGisJson(`https://www.arcgis.com/sharing/rest/content/items/${itemId}`);
+}
+
+const orgUrlKeyCache = new Map();
+/**
+ * Get the url key of an AGOL organization (e.g. "utah"). This is the org prefix used in Hub slugs.
+ */
+export function getOrgUrlKey(orgId) {
+  if (!orgUrlKeyCache.has(orgId)) {
+    const promise = getArcGisJson(`https://www.arcgis.com/sharing/rest/portals/${orgId}`).then(
+      (portal) => portal.urlKey,
+    );
+    promise.catch(() => orgUrlKeyCache.delete(orgId));
+    orgUrlKeyCache.set(orgId, promise);
+  }
+
+  return orgUrlKeyCache.get(orgId);
+}
+
+const orgIdCache = new Map();
+async function getOrgId(urlKey) {
+  const key = urlKey.toLowerCase();
+  if (!orgIdCache.has(key)) {
+    const promise = getArcGisJson(`https://${urlKey}.maps.arcgis.com/sharing/rest/portals/self`).then(
+      (portal) => portal.id,
+    );
+    promise.catch(() => orgIdCache.delete(key));
+    orgIdCache.set(key, promise);
+  }
+
+  return orgIdCache.get(key);
+}
+
+/**
+ * Hub stores custom slugs in item typeKeywords as "slug|<org>|<slug>"
+ */
+export function getCustomSlug(typeKeywords) {
+  const keyword = typeKeywords?.find((typeKeyword) => typeKeyword.startsWith('slug|'));
+
+  return keyword?.split('|').at(-1);
+}
+
+/**
+ * Parse a feature or map service url (optionally with a layer id).
+ * Returns undefined for other types of urls.
+ */
+export function getServiceUrlParts(url) {
+  const match = /^(?<host>.+?)\/rest\/services\/(?<serviceName>.+?)\/(?<type>FeatureServer|MapServer)(\/\d+)?\/?$/.exec(
+    url ?? '',
+  );
+
+  if (!match) {
+    return;
+  }
+
+  const { host, serviceName, type } = match.groups;
+
+  return {
+    host,
+    serviceName,
+    serviceUrl: `${host}/rest/services/${serviceName}/${type}`,
+  };
+}
+
+export async function getServiceInfo(serviceUrl) {
+  return await getArcGisJson(serviceUrl);
+}
+
+export function getServiceLayers(serviceInfo) {
+  return [...(serviceInfo.layers ?? []), ...(serviceInfo.tables ?? [])];
 }
 
 export function slugify(name) {

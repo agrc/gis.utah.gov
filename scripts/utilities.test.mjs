@@ -134,6 +134,8 @@ describe('validateOpenDataUrl', () => {
     ['https://data.wfrc.org/datasets/access-to-opportunities-work-related-taz-based/about', false],
     ['https://opendata.gis.utah.gov/datasets/utahDNR::utah-geochronology', true],
     ['https://data-uplan.opendata.arcgis.com/datasets/functional-class-alrs', false],
+    ['https://opendata.gis.utah.gov/datasets/utahDNR::dam-inventory/about', true],
+    ['https://opendata.gis.utah.gov/datasets/utahDNR::utah-dam-inventory', false],
   ];
 
   for (const test of tests) {
