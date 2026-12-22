@@ -22,7 +22,7 @@ This is the **UGRC (Utah Geospatial Resource Center)** website at [gis.utah.gov]
 ### Code Style
 
 - TypeScript is used throughout; run `pnpm ts-check` to validate types
-- Run `pnpm format` (Prettier) before committing
+- Format only files you directly edit with `pnpm exec prettier --write <file...>`; `pnpm format` rewrites the entire `src/` tree and can modify unrelated files
 - Comment only code that genuinely needs clarification; avoid redundant comments
 - This repo uses pnpm v11. Root and nested standalone package roots keep pnpm settings in a local `pnpm-workspace.yaml` file even when they are not part of a multi-package workspace.
 - `scripts/` and `migrations/` are separate pnpm projects with their own lockfiles and `pnpm-workspace.yaml` files; do not treat them as workspace members of the root site.
@@ -66,17 +66,17 @@ tags: string[] # optional
 ```bash
 pnpm start    # local dev server at http://localhost:4321/
 pnpm build    # production build
-pnpm format   # fix formatting
+pnpm format   # format all supported files under src/; may rewrite unrelated files
 pnpm ts-check # TypeScript check
 pnpm test     # run Vitest tests
 ```
 
 ## After Every Code Change
 
-After making any code change, always run these three commands and validate that they do not return any errors. If they do, fix the errors before committing your code. This ensures that your code adheres to the project's formatting, type safety, and testing standards.
+After making any code change, format only the files you directly edited, then run the type check and tests. Fix any errors before committing.
 
 ```bash
-pnpm format   # fix formatting
+pnpm exec prettier --write <edited-files> # format directly edited files
 pnpm ts-check # check for type errors
 pnpm test     # run tests
 ```
