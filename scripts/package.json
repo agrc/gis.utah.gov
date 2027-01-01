@@ -6,21 +6,21 @@
   "dependencies": {
     "@octokit/rest": "^22.0.1",
     "change-case": "^5.4.4",
-    "fast-xml-parser": "^5.3.6",
-    "glob": "^14.0.3",
-    "google-auth-library": "^11.0.2",
+    "fast-xml-parser": "^5.12.1",
+    "glob": "^14.0.9",
+    "google-auth-library": "^11.4.1",
     "google-spreadsheet": "^5.3.0",
     "gray-matter": "^4.0.3",
-    "impit": "0.14.3",
+    "impit": "0.14.12",
     "json-to-markdown-table": "^1.0.0",
-    "knex": "^3.1.0",
-    "ky": "^2.1.0",
+    "knex": "^3.3.0",
+    "ky": "^2.3.0",
     "lodash.capitalize": "^4.2.1",
     "lodash.random": "^3.2.0",
-    "pg": "^8.16.0",
+    "pg": "^8.23.1",
     "progress": "^2.0.3",
     "ts-import": "^5.0.0-beta.1",
-    "uuid": "^14.0.2"
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "mock-fs": "^5.5.0"
